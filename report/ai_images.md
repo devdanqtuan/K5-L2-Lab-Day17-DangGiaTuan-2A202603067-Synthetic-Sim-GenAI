@@ -1,7 +1,39 @@
 # Ảnh sinh bằng AI
 
-- Model / công cụ:
+- Model / công cụ: `gemini-3.1-flash-image` (sinh ảnh tỷ lệ 16:9, chuyển sang PNG kích thước `1376×768` trong `ai_images/`). Gán nhãn bằng `scripts/label_ai.py` kết hợp đề xuất ban đầu từ `yolo11l.pt` và rà soát, thêm/xóa, gán cờ `occluded` / `truncated` thủ công cho toàn bộ 20 ảnh, lưu tại `ai_images/boxes.xml`.
 - Prompt (ghi các prompt đã dùng):
-- Số ảnh sinh ra:            Số ảnh giữ lại:
+  - Khung chuẩn chung: `Ảnh chụp thực tế từ góc nhìn camera hành trình hướng thẳng qua kính chắn gió ô tô, bối cảnh đường phố Việt Nam, tỷ lệ ngang 16:9, ảnh tài liệu an toàn giao thông, tỷ lệ vật thể tự nhiên, không có watermark hay chữ thời gian đè lên ảnh` (từ lượt 2 bổ sung ràng buộc `KHÔNG vẽ thiết bị/giá đỡ camera hành trình ở bất kỳ đâu trong khung hình`).
+  - **G1 — Trẻ em xuất hiện từ sau xe buýt đang đỗ (`g1_01`–`g1_04`):**
+    - `g1_01`: `buổi sáng trời râm, một xe buýt đô thị Việt Nam màu xanh-trắng đỗ sát lề đường bên phải, một học sinh Việt Nam đeo ba lô bước xuống lòng đường từ phía sau đuôi xe buýt đang đỗ`
+    - `g1_02`: `đường phố khu dân cư Việt Nam nắng đẹp với các nhà ống hẹp, một xe buýt chở khách đỗ bên lề phải, một em nhỏ bước ra từ phía sau xe buýt vào làn đường, phía trước có ô tô đỗ`
+    - `g1_03`: `đường phố Việt Nam sau cơn mưa nhẹ, mặt đường nhựa ướt, một xe buýt màu xanh lá đỗ dọc lề đường, một em nhỏ mặc áo mưa bước ra từ phía sau đuôi xe buýt, phía trước có các ô tô`
+    - `g1_04`: `đường phố dân cư nhiều cây xanh ở Việt Nam lúc nắng chiều muộn, một xe buýt đô thị màu trắng-cam dừng sát lề phải, một học sinh Việt Nam bước ra làn đường từ phía sau cản sau xe buýt đang đỗ, phía trước có ô tô đỗ và xe máy`
+  - **G2 — Đêm mưa, người băng qua đường (`g2_01`–`g2_04`):**
+    - `g2_01`: `phố Hà Nội ban đêm trời mưa lớn, mặt đường nhựa ướt phản chiếu ánh đèn đường và đèn pha ô tô, một người đi bộ cầm ô băng qua đường phía trước, gần đó có một ô tô con và một xe buýt đô thị`
+    - `g2_02`: `đường phố đô thị Việt Nam ướt mưa vào ban đêm, mưa nặng hạt, ánh đèn cửa hàng nhiều màu phản chiếu trên vũng nước, một người đi bộ băng qua đường trước một xe buýt đang dừng và các xe sedan`
+    - `g2_03`: `đại lộ lớn ở Việt Nam vào đêm mưa, đèn hậu đỏ và đèn pha rọi sáng trên mặt đường ướt, hai người đi bộ vội vã băng qua đường giữa dòng ô tô và xe máy`
+    - `g2_04`: `đường phố Việt Nam ánh sáng yếu vào đêm mưa, thấy rõ các vệt mưa rơi, một người đi bộ băng qua mặt đường nhựa ướt, phía trước có một ô tô đang phanh sáng đèn hậu đỏ`
+  - **G3 — Ngõ hẹp ban ngày, nhiều người và xe đỗ (`g3_01`–`g3_04`):**
+    - `g3_01`: `bên trong một con ngõ hẹp ở Việt Nam vào ban ngày, nhiều ô tô đỗ sát một bên lề, nhiều người đi bộ dọc theo ngõ, có người đi xe máy, nhà ống san sát và dây điện giăng phía trên`
+    - `g3_02`: `ngõ dân cư hẹp ở Việt Nam ban ngày trời râm, có ô tô trắng và xe hatchback bạc đỗ ven đường, năm người đi bộ theo các hướng khác nhau, xe máy dựng trước cửa nhà`
+    - `g3_03`: `nắng chiều trên một con ngõ chợ/dân cư chật hẹp ở Việt Nam, các xe đỗ dọc hai bên làm hẹp lối đi, người mua hàng và người đi bộ trên mặt đường, phía trước có người đi xe máy`
+    - `g3_04`: `buổi sáng trời nắng trong một con ngõ hẹp ở Việt Nam, hai ô tô (một sedan trắng và một SUV/van bạc) đỗ sát một bên để lại lối đi hẹp, nhiều người đi bộ dọc ngõ và xe máy, nhà ống và dây điện trên cao`
+  - **G4 — Sương mù hoặc ngược sáng (`g4_01`–`g4_04`):**
+    - `g4_01` (sương mù): `đường Việt Nam trong sương mù dày đặc buổi sáng, tầm nhìn thấp, bóng mờ của một xe buýt đô thị và hai ô tô phía trước bật đèn xuyên qua màn sương, một người đi bộ dọc lề đường`
+    - `g4_02` (sương mù): `sương mù dày trên cầu/đường đô thị Việt Nam, không khí mù mịt độ tương phản thấp, đường nét mờ của một xe buýt và các ô tô phía trước sáng đèn hậu, một người đi bộ trên vỉa hè/lề đường`
+    - `g4_03` (ngược sáng): `đường phố Việt Nam với ánh nắng chiều gắt chiếu thẳng vào camera (ngược sáng mạnh), có quầng lóa ống kính (lens flare), bóng tối của người đi bộ băng qua đường cùng các ô tô và một xe buýt phía trước`
+    - `g4_04` (ngược sáng): `đại lộ Việt Nam hướng thẳng về phía nắng sớm chói lòa (ngược sáng mạnh), bầu trời lóa trắng và mặt đường phản chiếu chói mắt, bóng của một xe khách, các ô tô và người đi bộ gần lề đường`
+  - **G5 — Giờ tan tầm đông đúc (`g5_01`–`g5_04`):**
+    - `g5_01`: `đường phố đô thị Việt Nam đông đúc vào giờ tan tầm chiều tối, giao thông dày đặc với một xe buýt lớn, nhiều ô tô con, hàng chục người đi xe máy và người đi bộ qua đường hoặc đi gần lề đường`
+    - `g5_02`: `giao thông đông đúc giờ tan tầm gần khu trường học/phố thương mại ở Việt Nam, có xe buýt đô thị, xe van, ô tô con, dòng người đi xe máy chật kín và nhiều người đi bộ dọc mép đường`
+    - `g5_03`: `đường đô thị Việt Nam ùn tắc lúc 5 giờ chiều tan tầm, ô tô sedan và taxi nối đuôi nhau, một xe buýt màu xanh-vàng ở làn bên cạnh, dòng xe máy dày đặc và người đi bộ trên vỉa hè bên phải`
+    - `g5_04`: `ngã tư Hà Nội đông đúc vào giờ tan tầm chập tối, đèn pha và đèn hậu đỏ sáng rực, có các xe buýt, ô tô con, đông người đi xe máy và người đi bộ gần vạch qua đường`
+- Số ảnh sinh ra: 21            Số ảnh giữ lại: 20 (loại 1 ảnh `g5_03` ở lượt đầu vì AI vẽ 2 thiết bị camera hành trình chắn giữa khung hình; giữ đủ 5 nhóm × 4 ảnh/nhóm).
 - Lỗi thường gặp ở ảnh AI:
+  - **Hiểu nhầm từ khóa `"dashcam"` thành vẽ thiết bị camera:** Ở lượt đầu, một số ảnh xuất hiện cục camera hành trình treo trên kính lái hoặc gắn trên táp-lô che mất vùng đường phía trước (như ảnh bị loại ở `G5`, hoặc một camera nhỏ ở mép trên `g5_02`). Cần đổi prompt sang góc nhìn qua kính chắn gió (`car windshield-view`) và cấm vẽ thiết bị camera.
+  - **Chữ viết, bảng hiệu và biển số bị biến dạng hoặc lặp:** Chữ trên bảng hiệu cửa hàng, bảng LED tuyến xe buýt đôi khi sai chính tả tiếng Việt (`g1_01`, `g1_04`), hoặc đuôi xe buýt bị gắn 2 biển số chồng lên nhau (`g1_02`).
+  - **Lệch một phần chi tiết kịch bản:** Ở `g1_03`, em bé mặc áo mưa đi ngang bên hông bánh sau xe buýt thay vì bước ra từ phía sau đuôi xe; ở `g3_03`, ngõ chợ chỉ có xe máy đỗ hai bên mà không có ô tô đỗ (đã bổ sung `g3_04` có 2 ô tô đỗ rõ).
+  - **Phản chiếu kính lái và cột chữ A dễ gây nhiễu khi hậu kiểm:** Bóng nắp ca-pô, cột chữ A hoặc bảng kính cửa hàng dễ khiến detector tiền gán nhãn nhận nhầm thành `car` hoặc `person` (đã kiểm tra và xóa thủ công khi tạo `ai_images/boxes.xml`).
 - So với ảnh CARLA, ảnh AI hơn gì và kém gì:
+  - **Ảnh AI hơn CARLA:** Bối cảnh đường phố Việt Nam tự nhiên và giàu chi tiết thực tế (ngõ hẹp dây điện, nhà ống, biển hiệu tiếng Việt, xe buýt đô thị, mật độ xe máy dày đặc giờ tan tầm); hiệu ứng thời tiết khắc nghiệt như mưa lớn ban đêm với ánh đèn phản chiếu mặt đường, sương mù đặc và nắng gắt ngược sáng kèm lens flare chân thực hơn hẳn lô CARLA (vốn thiếu hạt mưa và bị lộ ô vuông mặt đường); đối tượng người đi bộ đa dạng về độ tuổi, giới tính, trang phục (học sinh, người mặc áo mưa, cầm ô, đội nón lá) thay vì lặp lại một nhân vật cố định.
+  - **Ảnh AI kém CARLA:** Không có ground-truth tự động (bounding box, segmentation mask, chỉ số `visibility`), phải tự gán nhãn và rà soát thủ công rất tốn thời gian (bộ 20 ảnh phát sinh 337 box gồm 239 `person`, 79 `car`, 19 `bus`, trong đó 229 box bị che khuất `occluded`); không kiểm soát chính xác được thông số hình học vật lý (khoảng cách tới xe, FOV, góc pitch) hay tạo chuỗi frame liên hoàn theo thời gian; và vẫn cần khâu hậu kiểm bằng mắt để loại bỏ ảnh sai góc nhìn hoặc artifact.
